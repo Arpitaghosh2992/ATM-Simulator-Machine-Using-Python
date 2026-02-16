@@ -1,0 +1,156 @@
+import sys
+import datetime
+
+# ---------------- USERS DATA ---------------- #
+# Dictionary to store users dynamically
+users = {
+    "1001": {"name": "Alice", "pin": "1234", "balance": 5000, "transactions": []},
+    "1002": {"name": "Bob", "pin": "2345", "balance": 3000, "transactions": []},
+}
+
+# Keep track of the next account number
+next_account_no = 1003
+
+# ---------------- FUNCTIONS ---------------- #
+
+def register():
+    global next_account_no
+    print("\n===== User Registration =====")
+    name = input("Enter your name: ")
+    pin = input("Set a 4-digit PIN: ")
+
+    if not pin.isdigit() or len(pin) != 4:
+        print("PIN must be a 4-digit number!")
+        return
+
+    users[str(next_account_no)] = {
+        "name": name,
+        "pin": pin,
+        "balance": 0,
+        "transactions": []
+    }
+
+    print(f"Account created successfully! Your Account Number is: {next_account_no}\n")
+    next_account_no += 1
+
+def authenticate():
+    print("\n===== ATM Login =====")
+    account_no = input("Enter account number: ")
+    pin = input("Enter PIN: ")
+
+    user = users.get(account_no)
+    if user and user["pin"] == pin:
+        print(f"\nWelcome {user['name']}!\n")
+        return account_no
+    else:
+        print("Invalid account number or PIN.\n")
+        return None
+
+def show_menu():
+    print("\n===== ATM MENU =====")
+    print("1. Check Balance")
+    print("2. Deposit Money")
+    print("3. Withdraw Money")
+    print("4. Transaction History")
+    print("5. Change PIN")
+    print("6. Logout")
+
+def check_balance(account_no):
+    balance = users[account_no]["balance"]
+    print(f"Your current balance is: ${balance:.2f}")
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    users[account_no]["transactions"].append(f"{timestamp} - Checked Balance: ${balance:.2f}")
+
+def deposit(account_no):
+    try:
+        amount = float(input("Enter amount to deposit: "))
+        if amount > 0:
+            users[account_no]["balance"] += amount
+            print(f"${amount:.2f} deposited successfully.")
+            timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            users[account_no]["transactions"].append(f"{timestamp} - Deposited: ${amount:.2f}")
+        else:
+            print("Invalid amount.")
+    except ValueError:
+        print("Please enter a valid number.")
+
+def withdraw(account_no):
+    try:
+        amount = float(input("Enter amount to withdraw: "))
+        if amount <= 0:
+            print("Invalid amount.")
+        elif amount > users[account_no]["balance"]:
+            print("Insufficient balance.")
+        else:
+            users[account_no]["balance"] -= amount
+            print(f"${amount:.2f} withdrawn successfully.")
+            timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            users[account_no]["transactions"].append(f"{timestamp} - Withdrew: ${amount:.2f}")
+    except ValueError:
+        print("Please enter a valid number.")
+
+def show_transaction_history(account_no):
+    transactions = users[account_no]["transactions"]
+    if not transactions:
+        print("No transactions yet.")
+    else:
+        print("\nTransaction History:")
+        for t in transactions:
+            print("-", t)
+
+def change_pin(account_no):
+    current_pin = input("Enter current PIN: ")
+    if current_pin == users[account_no]["pin"]:
+        new_pin = input("Enter new 4-digit PIN: ")
+        if not new_pin.isdigit() or len(new_pin) != 4:
+            print("PIN must be a 4-digit number!")
+            return
+        users[account_no]["pin"] = new_pin
+        print("PIN changed successfully!")
+    else:
+        print("Incorrect current PIN.")
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+def main():
+    print("===== WELCOME TO PYTHON ATM =====")
+    while True:
+        print("\n1. Register New Account")
+        print("2. Login")
+        print("3. Exit")
+
+        choice = input("Select option: ")
+
+        if choice == "1":
+            register()
+        elif choice == "2":
+            account_no = authenticate()
+            if account_no:
+                while True:
+                    show_menu()
+                    option = input("Select option (1-6): ")
+
+                    if option == "1":
+                        check_balance(account_no)
+                    elif option == "2":
+                        deposit(account_no)
+                    elif option == "3":
+                        withdraw(account_no)
+                    elif option == "4":
+                        show_transaction_history(account_no)
+                    elif option == "5":
+                        change_pin(account_no)
+                    elif option == "6":
+                        print(f"Thank you {users[account_no]['name']}! Logging out...\n")
+                        break
+                    else:
+                        print("Invalid option. Try again.")
+        elif choice == "3":
+            print("Exiting ATM. Goodbye!")
+            sys.exit()
+        else:
+            print("Invalid option. Try again.")
+
+if __name__ == "__main__":
+    main()
+
